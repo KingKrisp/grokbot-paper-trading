@@ -67,7 +67,8 @@ function validDate(token: string) {
 
 export function date(value: unknown): string | undefined {
   if (value instanceof Date && Number.isFinite(value.getTime())) {
-    return value.toISOString().slice(0, 19).replace(/T00:00:00$/, '')
+    // Excel serial dates can round-trip a fraction of a second below the intended wall time.
+    return new Date(Math.round(value.getTime() / 1000) * 1000).toISOString().slice(0, 19).replace(/T00:00:00$/, '')
   }
   if (typeof value === 'number' && value > 0 && value < 150000) {
     return date(new Date(Date.UTC(1899, 11, 30) + Math.round(value * 86400000)))
