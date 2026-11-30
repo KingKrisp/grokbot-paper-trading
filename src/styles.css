@@ -383,8 +383,8 @@ select {
 
 :root[data-theme="dark"] { color-scheme: dark; }
 :root {
-  --positive: light-dark(#186343, #78dfa9);
-  --negative: light-dark(#a3263d, #ff9bab);
+  --positive: light-dark(#00612f, #47e98d);
+  --negative: light-dark(#a52236, #ff95a3);
   --chart-grid: light-dark(#dedbd5, #373c41);
   --chart-reference: light-dark(#a7a39a, #828b93);
   --chart-strike: light-dark(#b6b0a6, #60696e);
