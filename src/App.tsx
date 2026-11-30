@@ -45,10 +45,14 @@ function MappingDialog({ pending, busy, onCancel, onApply }: {
     </div>
     {pending.issues.length > 0 && <div className="inline-message error" role="alert"><AlertCircle size={17} /><span>{pending.issues.join(' ')}</span></div>}
     <form className="mapping-form" onSubmit={event => { event.preventDefault(); onApply(mapping) }}>
-      <div className="mapping-grid">{keys.map(key => <label key={key}><span>{aliases[key][0]}{key === 'ticker' || key === 'status' ? ' *' : ''}</span>
-        <select value={mapping[key] ?? ''} onChange={event => setMapping({ ...mapping, [key]: event.target.value })}>
-          <option value="">Unmapped</option>{pending.raw.trades.headers.map(header => <option key={header}>{header}</option>)}
-        </select></label>)}</div>
+      <div className="mapping-grid">{keys.map(key => {
+        const label = aliases[key][0]
+        const required = key === 'ticker' || key === 'status'
+        return <label key={key}><span>{label}{required && ' *'}</span>
+          <select aria-label={label} required={required} value={mapping[key] ?? ''} onChange={event => setMapping({ ...mapping, [key]: event.target.value })}>
+            <option value="">Unmapped</option>{pending.raw.trades.headers.map(header => <option key={header}>{header}</option>)}
+          </select></label>
+      })}</div>
       <div className="dialog-actions"><button type="button" className="button" onClick={onCancel} disabled={busy}>Cancel</button>
         <button className="button primary" disabled={busy}><Check size={16} /> Apply mapping</button></div>
     </form>

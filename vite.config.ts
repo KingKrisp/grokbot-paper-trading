@@ -5,19 +5,6 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   base: './',
-  build: {
-    rolldownOptions: {
-      output: {
-        codeSplitting: {
-          includeDependenciesRecursively: false,
-          groups: [
-            { name: 'react', test: /node_modules[\/](react|react-dom|scheduler)[\/]/ },
-            { name: 'charts', test: /node_modules[\/](recharts|victory-vendor|d3-[^\/]+)[\/]/ },
-          ],
-        },
-      },
-    },
-  },
   plugins: [
     react(),
     tailwind(),
