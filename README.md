@@ -4,8 +4,8 @@ An offline-capable dashboard for a paper-trade ledger. It runs entirely in the b
 
 ## Load data
 
-- Choose **Import trades** or drop a CSV, XLSX, or Numbers file on the dashboard. The app stores the import and settings in IndexedDB for this browser and device. An XLSX or Numbers workbook can include the account summary, daily marks, and cash ledger along with the trades.
-- In **Settings → Remote CSV / GitHub Raw URL**, paste a public raw GitHub file URL or published Google Sheets CSV URL, then select **Refresh data**. The app remembers the URL after a successful import. The header refresh button uses the same link. The source must allow browser CORS requests.
+- In **Settings**, choose **Import spreadsheet** or drop a CSV, XLSX, or Numbers file on the dashboard. The app stores the import and settings in IndexedDB for this browser and device. An XLSX or Numbers workbook can include the account summary, daily marks, and cash ledger along with the trades.
+- In **Settings → Remote CSV / GitHub Raw URL**, paste a public raw GitHub file URL or published Google Sheets CSV URL, then select **Refresh data**. The app remembers the URL after a successful import. The source must allow browser CORS requests.
 - In **Settings → Map columns**, match renamed headers and supplement the automatic mapping. A missing Ticker or Status mapping opens the same dialog during import. Import notes are visible in Settings.
 
 The public deployment includes synthetic trades. Local imports stay on the device. A published CSV is accessible to anyone who can fetch its URL. A downloaded workbook is the way to keep actual trade data off the public internet.
