@@ -29,3 +29,9 @@ npm run preview
 ```
 
 GitHub Pages uses **GitHub Actions** as its publishing source. The workflow builds and tests on pushes to `main`, then deploys `dist`. The relative Vite base, manifest scope, and service worker paths support repository subpaths.
+
+## Publish workbook updates from GrokBot
+
+Run `scripts/publish-ledger.sh /path/to/rebuilt-workbook.numbers` after the workbook generator exits successfully. Run one publisher at a time. The publisher commits changed copies to the `ledger` branch and leaves the app's deployment branch alone. Configure a write-enabled GitHub deploy key scoped to this repository on the machine that runs GrokBot. An existing authenticated Git credential helper also works with `PAPERTRADER_GIT_URL=https://github.com/KingKrisp/papertrader.git`.
+
+The [published workbook](https://raw.githubusercontent.com/KingKrisp/papertrader/ledger/data/paper-trades.numbers) and its history are public. Paste that URL into **Settings → Remote CSV / GitHub Raw URL** to load the published workbook. Use **Refresh data** to pull later updates.
