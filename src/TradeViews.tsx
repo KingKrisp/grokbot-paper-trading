@@ -116,20 +116,20 @@ function PayoffModel({ position, asOf, settings, basis }: { position: Position; 
     <div className="payoff-chart">
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <LineChart data={points} margin={{ top: 10, right: 14, bottom: 4, left: 0 }}>
-          <CartesianGrid vertical={false} stroke="#273648" strokeDasharray="4 5" />
+          <CartesianGrid vertical={false} stroke="#dedbd5" strokeDasharray="4 5" />
           <XAxis type="number" dataKey="price" domain={[low, high]} tickCount={5} tickLine={false} axisLine={false}
-            tickFormatter={value => cash(value, position.currency, 0)} tick={{ fill: '#9baac0', fontSize: 11 }} />
-          <YAxis width={64} tickLine={false} axisLine={false} tick={{ fill: '#9baac0', fontSize: 11 }}
+            tickFormatter={value => cash(value, position.currency, 0)} tick={{ fill: '#555b60', fontSize: 11 }} />
+          <YAxis width={64} tickLine={false} axisLine={false} tick={{ fill: '#555b60', fontSize: 11 }}
             tickFormatter={value => cash(value, position.currency, 0)} />
-          <ReferenceLine y={0} stroke="#52627a" strokeDasharray="4 5" />
-          {strikes.map(strike => <ReferenceLine key={strike} x={strike} stroke="#34455b" strokeDasharray="3 6" />)}
-          <ReferenceLine x={spot} stroke="#e9bc7b" strokeDasharray="3 4" />
+          <ReferenceLine y={0} stroke="#97928a" strokeDasharray="4 5" />
+          {strikes.map(strike => <ReferenceLine key={strike} x={strike} stroke="#b6b0a6" strokeDasharray="3 6" />)}
+          <ReferenceLine x={spot} stroke="#736c60" strokeDasharray="3 4" />
           <Tooltip labelFormatter={label => 'Underlying ' + cash(Number(label), position.currency)}
             formatter={(value, name) => [signedCash(Number(value), position.currency), name]}
-            contentStyle={{ background: '#182331', border: '1px solid #35455a', borderRadius: 10 }} />
+            contentStyle={{ background: '#ffffff', border: '1px solid #d4d0c9', borderRadius: 10 }} />
           <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
-          <Line dataKey="expiry" name={profile.mixed ? 'Front expiry' : 'Expiration'} stroke="#83efd0" strokeWidth={2.5} dot={false} isAnimationActive={false} />
-          {strikes.length > 0 && <Line dataKey="theoretical" name={elapsed === 0 ? 'T+0 theoretical' : 'Scenario theoretical'} stroke="#b3a4fd"
+          <Line dataKey="expiry" name={profile.mixed ? 'Front expiry' : 'Expiration'} stroke="#25282b" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+          {strikes.length > 0 && <Line dataKey="theoretical" name={elapsed === 0 ? 'T+0 theoretical' : 'Scenario theoretical'} stroke="#66737e"
             strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />}
         </LineChart>
       </ResponsiveContainer>

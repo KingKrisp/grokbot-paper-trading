@@ -24,11 +24,11 @@ type Pending = { raw: RawLedger; source: Source; mapping: Mapping; issues: strin
 type Message = { text: string; error?: boolean }
 const errorText = (error: unknown) => error instanceof Error ? error.message : 'Try again with a valid trade file.'
 
-const titles: Record<Page, { title: string; description: string }> = {
-  overview: { title: 'Portfolio overview', description: 'Paper trade performance, positions, and strategy P&L.' },
-  positions: { title: 'Open positions', description: 'Review live ledger marks and model what happens as price, volatility, and time change.' },
-  history: { title: 'Trade history', description: 'Review completed trades, individual legs, and GrokBot’s trade notes.' },
-  settings: { title: 'Settings', description: 'Manage your spreadsheet, remote sync, and model assumptions.' },
+const titles: Record<Page, string> = {
+  overview: 'Portfolio',
+  positions: 'Open positions',
+  history: 'Trade history',
+  settings: 'Settings',
 }
 
 function MappingDialog({ pending, busy, onCancel, onApply }: {
@@ -83,7 +83,7 @@ function SettingsView({ data, source, ledger, busy, onImport, onRefresh, onSave,
         <button className="button" disabled={busy || !data.raw} onClick={onMap}><Settings2 size={16} /> Map columns</button>
         {source.kind !== 'sample' && <button className="button" disabled={busy} onClick={onDemo}>Load sample</button>}
       </div>
-      <p className="subtext">Drop a CSV, Excel workbook, or Numbers file anywhere on the dashboard.</p>
+      <p className="subtext">CSV, XLSX, or Numbers</p>
     </section>
     <section className="panel settings-card">
       <div className="section-label"><Link2 size={19} /><h2>Remote CSV / GitHub Raw URL</h2></div>
@@ -93,7 +93,6 @@ function SettingsView({ data, source, ledger, busy, onImport, onRefresh, onSave,
           spellCheck={false} value={remote} onChange={event => setRemote(event.target.value)} placeholder="https://raw.githubusercontent.com/…" required /></label>
         <button className="button primary" disabled={busy}><RefreshCw size={16} /> Refresh data</button>
       </form>
-      <p className="subtext">The app fetches the URL directly from this browser. A successful refresh replaces the local snapshot.</p>
     </section>
     <section className="panel settings-card assumptions-card">
       <div className="section-label"><Settings2 size={19} /><h2>Account and model assumptions</h2></div>
@@ -237,7 +236,7 @@ export default function App() {
   }} onDragLeave={() => { if (--dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false) } }} onDrop={drop}>
     <aside className="rail">
       <a className="brand" href="#overview" aria-label="GrokBot overview"><span className="brand-mark"><Activity size={23} strokeWidth={2.5} /></span>
-        <span><strong>GrokBot</strong><small>Paper trading</small></span></a>
+        <span><strong>GrokBot</strong></span></a>
       <nav aria-label="Main navigation">
         {nav.map(({ key, name, Icon }) => <a key={key} href={'#' + key} aria-current={page === key ? 'page' : undefined}>
           <Icon size={18} strokeWidth={1.85} /><span>{name}</span></a>)}
@@ -248,18 +247,9 @@ export default function App() {
       </div>
     </aside>
     <div className="workspace">
-      <header className="topbar">
-        <a className="brand mobile-brand" href="#overview" aria-label="GrokBot overview"><span className="brand-mark"><Activity size={21} strokeWidth={2.5} /></span><strong>GrokBot</strong></a>
-        <div className="top-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>Paper trading</strong></div>
-        <div className="top-actions">
-          <button className="button refresh-button" onClick={() => refresh()} disabled={!ready || busy} aria-label="Refresh data" title="Refresh remote data">
-            <RefreshCw size={16} className={busy ? 'spin' : ''} /><span>Refresh</span></button>
-          <button className="button primary" onClick={() => file.current?.click()} disabled={!ready || busy}><Upload size={16} /><span>Import<span className="desktop-only"> trades</span></span></button>
-        </div>
-      </header>
       <main className="main">
         <div className="page-heading">
-          <div><h1>{titles[page].title}</h1><p>{titles[page].description}</p></div>
+          <h1>{titles[page]}</h1>
           <div className="page-meta">
             <span className={'source-pill ' + (source.kind === 'sample' ? 'is-sample' : '')}><i />{source.kind === 'sample' ? 'Sample data' : source.kind === 'file' ? 'Local ledger' : 'Remote ledger'}</span>
             {stats?.lastMark && <span className="as-of">Marked {prettyDate(stats.lastMark)}</span>}
@@ -280,7 +270,7 @@ export default function App() {
               const next = { settings: data.settings }; await save(next); setData(next); setNotice({ text: 'Sample ledger loaded.' })
             })} /> :
             !stats ? <div className="panel empty-state"><ArrowDownToLine size={27} /><h2>Load a spreadsheet</h2>
-              <button className="button primary" onClick={() => file.current?.click()}>Choose file</button></div> :
+              <button className="button primary" onClick={() => navTo('settings')}>Open settings</button></div> :
             page === 'overview' ? <Overview stats={stats} active={active} asOf={asOf} onOpen={() => navTo('positions')}
               onPosition={id => { setSelected(id); navTo('positions') }} /> :
             page === 'positions' ? <Positions active={active} asOf={asOf} settings={data.settings} selected={selected} setSelected={setSelected} /> :
