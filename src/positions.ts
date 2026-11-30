@@ -73,15 +73,14 @@ function latestMark(trade: Trade, marks: Mark[]) {
 export function tradeMark(trade: Trade, marks: Mark[]) {
   const latest = latestMark(trade, marks)
   const daily = latest && (!trade.markDate || latest.date >= trade.markDate) ? latest : undefined
-  const scale = trade.legs.length === 1 ? Math.abs(units(trade.legs[0])) : undefined
-  const marked = daily?.mark !== undefined && scale !== undefined && trade.basis !== undefined
-    ? Math.abs(daily.mark) * scale * (trade.basis < 0 ? -1 : 1) : undefined
-  const value = daily?.value ?? marked ?? trade.value
+  const marked = daily?.mark !== undefined && trade.basis !== undefined
+    ? Math.abs(daily.mark) * trade.priceScale * (trade.basis < 0 ? -1 : 1) : undefined
+  const freshValue = daily?.value ?? marked
   return {
     date: daily?.date ?? trade.markDate, spot: daily?.spot ?? trade.spot,
-    dte: daily?.dte ?? trade.dte, mark: daily?.mark ?? trade.mark, value,
-    unrealized: daily?.unrealized ?? (daily && value !== undefined && trade.basis !== undefined
-      ? value - trade.basis : trade.unrealized),
+    dte: daily?.dte ?? trade.dte, mark: daily?.mark ?? trade.mark, value: freshValue ?? trade.value,
+    unrealized: daily?.unrealized ?? (freshValue !== undefined && trade.basis !== undefined
+      ? freshValue - trade.basis : trade.unrealized),
   }
 }
 

@@ -217,7 +217,7 @@ function readLeg(row: Row, defaults: { qty?: number; multiplier?: number }, sour
   const qty = Math.abs(rawQty) * (sideOf(get(['side', 'action', 'direction'])) ?? (rawQty < 0 ? -1 : 1))
   const strike = number(get(['strike', 'strike price']))
   const expiry = date(get(['expiry', 'expiration', 'expiration date', 'expiry date']))
-  const multiplier = number(get(['multiplier', 'contract multiplier'])) ?? defaults.multiplier ?? (kind === 'stock' ? 1 : 100)
+  const multiplier = number(get(['multiplier', 'contract multiplier'])) ?? (kind === 'stock' ? 1 : defaults.multiplier ?? 100)
   if (!qty || multiplier <= 0 || (kind !== 'stock' && (strike === undefined || strike <= 0 || !expiry))) return undefined
   const entry = number(get(['entry', 'entry price', 'premium', 'price']))
   return {
@@ -340,7 +340,7 @@ export function parseLedger(raw: RawLedger, override: Mapping = {}): { ledger?: 
       account[key] ??= number(get(key))
     }
     trades.push({ id, group: str(get('group')) || undefined, ticker, currency, exchange, opened, closed,
-      status, statusLabel, strategy, legs, entryType, entry, exit, fees, exitFees, basis, value, mark,
+      status, statusLabel, strategy, legs, entryType, entry, exit, fees, exitFees, basis, value, mark, priceScale: scale,
       realized: number(get('realized')) ?? inferredRealized, unrealized: number(get('unrealized')) ??
         (value !== undefined && basis !== undefined ? value - basis : undefined),
       maxLoss: number(get('maxLoss')), maxProfit: number(get('maxProfit')), breakeven: str(get('breakeven')),

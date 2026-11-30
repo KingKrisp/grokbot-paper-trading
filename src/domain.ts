@@ -43,6 +43,7 @@ export interface Trade {
   pop?: number
   spot?: number
   mark?: number
+  priceScale: number
   value?: number
   markDate?: string
   dte?: number

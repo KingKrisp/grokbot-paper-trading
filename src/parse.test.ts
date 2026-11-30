@@ -14,7 +14,7 @@ const headers = ['Trade ID', 'Date opened (PT)', 'Ticker', 'Exchange', 'Currency
 describe('ledger ingestion', () => {
   it('recognizes every documented Numbers trade column, preserves notes, and ignores a seed placeholder', () => {
     const rows = [headers, ['No trades yet.'], ['T1', '11/30/2026 10:17 AM PT', 'ry.to', 'TSX', 'CAD', 'Covered Call',
-      'Long 100 shares; Short 1 185 Call 2026-12-18 @ 1.64', 1, null, 'Debit', null, 1.5, 'C$17,700.00', 17700,
+      'Long 100 shares; Short 1 185 Call 2026-12-18 @ 1.64', 1, 100, 'Debit', null, 1.5, 'C$17,700.00', 17700,
       800, '177.00', '67%', 'Test, then adjust.\nNew line.', 'Review at 12 PT', 'OPEN', null, null, null, null, 'Saved, unmodified']]
     const { ledger, issues, mapping } = parseLedger(readCSV('\uFEFF' + Papa.unparse(rows)))
     expect(issues).toEqual([])
@@ -83,7 +83,7 @@ describe('ledger ingestion', () => {
     append('Trades', [headers, ['T1', new Date('2026-11-30T10:17:00Z'), 'SPY', 'NYSE', 'USD', 'Iron Condor',
       '', 1, 100, 'Credit', 2, 1, -199, 301, 199, '', .67, '', '', 'Open']])
     append('Daily Log', [['Date', 'Trade ID', 'Ticker', 'Underlying price', 'Position mark (mid)', 'Market value', 'Unrealized P&L $', 'Unrealized P&L %', 'Days to expiry', 'Note'],
-      ['2026-12-02', 'T1', 'SPY', 602, 1.18, -118, 81, null, 16],
+      ['2026-12-02', 'T1', 'SPY', 602, 1.18, null, null, null, 16],
       ['2026-12-01', 'T1', 'SPY', 598, 1.6, -160, 39, null, 17]])
     append('Cash Ledger', [['Entry ID', 'Date', 'Description', 'CAD change', 'USD change', 'CAD balance', 'USD balance'],
       [1, '2026-11-30', 'Starting deposit', 10000, 0, 10000, 0],
