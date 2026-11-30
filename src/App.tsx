@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { Activity, AlertCircle, ArrowDownToLine, Check, ChevronDown, CircleHelp, Database, FileSpreadsheet, FolderUp,
-  History as HistoryIcon, LayoutDashboard, Layers3, Link2, RefreshCw, Settings2, Upload, X } from 'lucide-react'
-import { dashboard, defaultSettings, type Settings } from './analytics'
+  History as HistoryIcon, LayoutDashboard, Link2, RefreshCw, Settings2, Upload, X } from 'lucide-react'
+import { dashboard, defaultStartingCAD, defaultSettings, type Settings } from './analytics'
 import { pacificDay, prettyDate, type Ledger } from './domain'
 import { aliases, findMapping, parseLedger, readCSV, readWorkbook, type Field, type Mapping, type RawLedger } from './parse'
 import { groupTrades } from './positions'
 import { getSaved, remoteURL, save, type SavedData, type Source } from './storage'
 import { Overview } from './Overview'
-import { History, Positions } from './TradeViews'
+import { History, PositionsDialog } from './TradeViews'
 
 const nav = [
   { key: 'overview', name: 'Overview', Icon: LayoutDashboard },
-  { key: 'positions', name: 'Positions', Icon: Layers3 },
   { key: 'history', name: 'History', Icon: HistoryIcon },
   { key: 'settings', name: 'Settings', Icon: Settings2 },
 ] as const
@@ -26,7 +25,6 @@ const errorText = (error: unknown) => error instanceof Error ? error.message : '
 
 const titles: Record<Page, string> = {
   overview: 'Portfolio',
-  positions: 'Open positions',
   history: 'Trade history',
   settings: 'Settings',
 }
@@ -106,7 +104,7 @@ function SettingsView({ data, source, ledger, busy, onImport, onRefresh, onSave,
       <div className="section-label"><Settings2 size={19} /><h2>Account and model assumptions</h2></div>
       <form onSubmit={saveAssumptions}>
         <div className="settings-grid">
-          <label><span>Starting cash (CAD)</span><input name="cad" type="number" step="any" min="0" placeholder={account?.startingCAD?.toString() ?? 'From ledger'} defaultValue={data.settings.startingCAD} /></label>
+          <label><span>Starting cash (CAD)</span><input name="cad" type="number" step="any" min="0" placeholder={String(account?.startingCAD ?? defaultStartingCAD)} defaultValue={data.settings.startingCAD} /></label>
           <label><span>Starting cash (USD)</span><input name="usd" type="number" step="any" min="0" placeholder={account?.startingUSD?.toString() ?? 'From ledger'} defaultValue={data.settings.startingUSD} /></label>
           <label><span>CAD per USD</span><input name="fx" type="number" step="any" min=".00001" placeholder={account?.fx?.toString() ?? 'From ledger'} defaultValue={data.settings.fx} /></label>
           <label><span>Risk-free rate (%)</span><input name="rate" type="number" step="any" min="-25" max="100" defaultValue={data.settings.rate * 100} required /></label>
@@ -132,6 +130,7 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [pending, setPending] = useState<Pending>()
   const [notice, setNotice] = useState<Message>()
+  const [positionsOpen, setPositionsOpen] = useState(false)
   const [selected, setSelected] = useState<string>()
   const [dragging, setDragging] = useState(false)
   const file = useRef<HTMLInputElement>(null)
@@ -273,6 +272,8 @@ export default function App() {
           {notice.error ? <AlertCircle size={18} /> : <Check size={18} />}<span>{notice.text}</span>
           <button className="icon-button" aria-label="Dismiss message" onClick={() => setNotice(undefined)}><X size={15} /></button>
         </div>}
+        {stats && !(stats.fx && stats.fx > 0) && positions.some(position => position.currency === 'USD') &&
+          <div className="inline-message"><AlertCircle size={17} /><span>Set CAD per USD in Settings to display USD trade amounts.</span></div>}
         {!ready ? <div className="panel empty-state"><Activity size={27} /><h2>Loading ledger…</h2></div> :
           page === 'settings' ? <SettingsView data={data} source={source} ledger={ledger} busy={busy} onImport={() => file.current?.click()}
             onRefresh={refresh} onTheme={theme => void run(async () => {
@@ -290,10 +291,13 @@ export default function App() {
             })} /> :
             !stats ? <div className="panel empty-state"><ArrowDownToLine size={27} /><h2>Load a spreadsheet</h2>
               <button className="button primary" onClick={() => navTo('settings')}>Open settings</button></div> :
-            page === 'overview' ? <Overview stats={stats} active={active} asOf={asOf} onOpen={() => navTo('positions')}
-              onPosition={id => { setSelected(id); navTo('positions') }} /> :
-            page === 'positions' ? <Positions active={active} asOf={asOf} settings={data.settings} selected={selected} setSelected={setSelected} /> :
-            <History positions={positions} asOf={asOf} settings={data.settings} />}
+            page === 'overview' ? <Overview stats={stats} active={active} asOf={asOf}
+              onOpen={() => { setSelected(undefined); setPositionsOpen(true) }}
+              onPosition={id => { setSelected(id); setPositionsOpen(true) }} /> :
+            <History positions={positions} asOf={asOf} settings={data.settings} fx={stats.fx} />}
+        {page === 'overview' && positionsOpen && <PositionsDialog active={active} asOf={asOf} settings={data.settings}
+          fx={stats?.fx} selected={selected} setSelected={setSelected} onClose={() => setPositionsOpen(false)} />}
+
       </main>
     </div>
     <input type="file" ref={file} hidden accept=".csv,.xlsx,.numbers" aria-label="Import spreadsheet file"

@@ -1,13 +1,18 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, ChartNoAxesCombined, CircleDollarSign, Globe2, Layers3, Target, TrendingUp, Wallet } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { cash, dayDiff, prettyDate, signedCash, type Position } from './domain'
+import { cash, cadCash, signedCAD, dayDiff, prettyDate, signedCash, type Position } from './domain'
 import { dashboard } from './analytics'
 import { daysToExpiry } from './positions'
 
 export const tone = (value?: number) => value === undefined || value === 0 ? '' : value > 0 ? 'positive' : 'negative'
 export const decimal = (value: number, digits = 1) => value.toLocaleString('en-CA', { maximumFractionDigits: digits })
-export const splitCash = (split: { CAD?: number; USD?: number }) => 'CAD ' + cash(split.CAD, 'CAD', 0) + ' · USD ' + cash(split.USD, 'USD', 0)
+const splitCash = (split: { CAD?: number; USD?: number }, fx?: number) =>
+  'CAD trades ' + cash(split.CAD, 'CAD', 0) + ' · USD trades ' + cadCash(split.USD, 'USD', fx, 0)
+
+export function USDBadge() {
+  return <span className="tag usd-badge" title="Traded in USD. Amounts shown in CAD.">USD</span>
+}
 
 export function Asset({ ticker }: { ticker: string }) {
   let hash = 0
@@ -26,14 +31,19 @@ function Metric({ icon, label, value, detail, look = '', valueTone = '', childre
 }
 
 function EquityCurve({ stats, asOf }: { stats: ReturnType<typeof dashboard>; asOf: string }) {
-  const [range, setRange] = useState<'1M' | '3M' | 'ALL'>('ALL')
+  const [range, setRange] = useState<'1M' | '3M' | 'YTD' | 'ALL'>('ALL')
   const gradient = useId().replace(/:/g, '')
   const end = [asOf, stats.equity.at(-1)?.date ?? ''].sort().at(-1)!
   const window = range === '1M' ? 30 : range === '3M' ? 90 : Infinity
-  const shown = stats.equity.filter(point => dayDiff(point.date, end) <= window)
+  const yearStart = end.slice(0, 4) + '-01-01'
+  const shown = stats.equity.filter(point => range === 'YTD' ? point.date >= yearStart : dayDiff(point.date, end) <= window)
   const first = shown[0]
   const baseline = first ? stats.equity.filter(point => point.date < first.date).at(-1)?.value ?? 0 : 0
-  const points = first ? [
+  const points = range === 'YTD' ? [
+    { date: yearStart, value: 0 },
+    ...shown.map(point => ({ ...point, value: point.value - baseline })),
+    ...(shown.at(-1)?.date === end || end === yearStart ? [] : [{ date: end, value: (shown.at(-1)?.value ?? baseline) - baseline }]),
+  ] : first ? [
     { date: new Date(Date.parse(first.date) - 86_400_000).toISOString().slice(0, 10), value: baseline },
     ...shown,
   ] : []
@@ -44,7 +54,7 @@ function EquityCurve({ stats, asOf }: { stats: ReturnType<typeof dashboard>; asO
     <div className="section-top">
       <div className="section-label"><ChartNoAxesCombined size={18} /><h2>Equity curve</h2></div>
       <div className="segments" aria-label="Equity curve range">
-        {(['1M', '3M', 'ALL'] as const).map(option => <button type="button" key={option} aria-pressed={option === range}
+        {(['1M', '3M', 'YTD', 'ALL'] as const).map(option => <button type="button" key={option} aria-pressed={option === range}
           onClick={() => setRange(option)}>{option === 'ALL' ? 'All' : option}</button>)}
       </div>
     </div>
@@ -61,7 +71,7 @@ function EquityCurve({ stats, asOf }: { stats: ReturnType<typeof dashboard>; asO
           <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="4 5" />
           <XAxis type="number" dataKey="time" domain={['dataMin', 'dataMax']} tickFormatter={dateAt} tickLine={false} axisLine={false} minTickGap={28} tickMargin={10} tick={{ fill: 'var(--muted)', fontSize: 11 }} />
           <YAxis width={57} tickLine={false} axisLine={false} tickMargin={8} tick={{ fill: 'var(--muted)', fontSize: 11 }}
-            tickFormatter={value => Math.abs(value) < 1000 ? cash(value, 'CAD', 0) : (value < 0 ? '−' : '') + '$' + decimal(Math.abs(value) / 1000) + 'k'} />
+            tickFormatter={value => Math.abs(value) < 1000 ? cash(value, 'CAD', 0) : (value < 0 ? '−' : '') + 'C$' + decimal(Math.abs(value) / 1000) + 'k'} />
           <ReferenceLine y={0} stroke="var(--chart-reference)" strokeDasharray="4 5" />
           <Tooltip labelFormatter={label => dateAt(Number(label))} formatter={value => [signedCash(Number(value)), 'Realized P&L']}
             contentStyle={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 10 }} itemStyle={{ color: 'var(--chart-line)' }} />
@@ -98,9 +108,9 @@ export function Overview({ stats, active, asOf, onOpen, onPosition }:
       <Metric icon={<Wallet />} label="Total account value" value={cash(stats.accountValue)} look="metric-feature"
         detail={stats.accountValue === undefined ? 'Needs cash, marks, or FX data' : stats.estimatedAccount ? 'Estimated · CAD equivalent' : 'CAD equivalent'} />
       <Metric icon={<TrendingUp />} label="Realized P&L" value={signedCash(stats.realized)} valueTone={tone(stats.realized)}
-        detail={splitCash(stats.nativeRealized)} />
+        detail={splitCash(stats.nativeRealized, stats.fx)} />
       <Metric icon={<Activity />} label="Open unrealized P&L" value={signedCash(stats.unrealized)} valueTone={tone(stats.unrealized)}
-        detail={splitCash(stats.nativeUnrealized)} />
+        detail={splitCash(stats.nativeUnrealized, stats.fx)} />
       <Metric icon={<Target />} label="Win rate" value={stats.closed ? decimal(stats.wins / stats.closed * 100) + '%' : '—'}
         detail={stats.closed ? stats.wins + 'W / ' + stats.losses + 'L' + (stats.evens ? ' / ' + stats.evens + ' flat' : '') + ' · ' + stats.closed + ' scored' : 'Awaiting a scored close'} />
       <Metric icon={<CircleDollarSign />} label="Profit factor"
@@ -108,7 +118,7 @@ export function Overview({ stats, active, asOf, onOpen, onPosition }:
         detail="Gross wins ÷ gross losses" />
       <Metric icon={<Globe2 />} label="CAD / USD exposure"
         value={usd === undefined ? '—' : Math.round((1 - usd) * 100) + '% / ' + Math.round(usd * 100) + '%'}
-        detail={splitCash(stats.exposure)} look="exposure-metric">
+        detail={splitCash(stats.exposure, stats.fx)} look="exposure-metric">
         {usd !== undefined && <span className="exposure-track" aria-hidden="true"><span style={{ width: (1 - usd) * 100 + '%' }} /></span>}
       </Metric>
     </div>
@@ -122,10 +132,10 @@ export function Overview({ stats, active, asOf, onOpen, onPosition }:
         {active.slice(0, 5).map(position => {
           const dte = daysToExpiry(position, asOf)
           return <button className="snapshot-row" key={position.id} onClick={() => onPosition(position.id)}>
-            <Asset ticker={position.ticker} /><span className="snapshot-name"><strong>{position.ticker}</strong><span>{position.strategy}</span></span>
-            <span className="snapshot-currency">{position.currency}</span>
+            <Asset ticker={position.ticker} /><span className="snapshot-name"><strong>{position.ticker}</strong><span>{position.strategy}{position.currency === 'USD' && <span className="snapshot-mobile-badge"> <USDBadge /></span>}</span></span>
+            <span className="snapshot-currency">{position.currency === 'USD' && <USDBadge />}</span>
             <span className="tag snapshot-dte">{dte === undefined ? 'Shares' : dte + ' DTE'}</span>
-            <span className={'snapshot-pnl mono ' + tone(position.unrealized)}>{signedCash(position.unrealized, position.currency)}
+            <span className={'snapshot-pnl mono ' + tone(position.unrealized)}>{signedCAD(position.unrealized, position.currency, stats.fx)}
               {position.unrealized ? position.unrealized > 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} /> : null}
             </span>
           </button>

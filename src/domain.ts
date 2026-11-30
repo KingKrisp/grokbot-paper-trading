@@ -122,10 +122,19 @@ export const terminal = (status: Status) =>
 export const cash = (value: number | undefined, currency: Currency = 'CAD', digits = 2) =>
   value === undefined || Number.isNaN(value) ? '—' : !Number.isFinite(value) ? 'Unlimited' :
     new Intl.NumberFormat('en-CA', { style: 'currency', currency, currencyDisplay: 'narrowSymbol',
-      minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
+      minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value).replace(/^(-?)\$/, currency === 'CAD' ? '$1C$' : '$&')
 
 export const signedCash = (value: number | undefined, currency: Currency = 'CAD', digits = 2) =>
   (value !== undefined && value > 0 ? '+' : '') + cash(value, currency, digits)
+
+export const toCAD = (value: number | undefined, currency: Currency, fx?: number) =>
+  value === undefined || currency === 'CAD' || value === 0 ? value :
+    fx !== undefined && fx > 0 ? value * fx : undefined
+
+export const cadCash = (value: number | undefined, currency: Currency, fx?: number, digits = 2) =>
+  cash(toCAD(value, currency, fx), 'CAD', digits)
+export const signedCAD = (value: number | undefined, currency: Currency, fx?: number) =>
+  signedCash(toCAD(value, currency, fx))
 
 export const prettyDate = (value?: string) => value ?
   new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value.slice(0, 10) + 'T00:00:00Z')) : '—'

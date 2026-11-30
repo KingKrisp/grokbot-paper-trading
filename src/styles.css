@@ -395,3 +395,13 @@ select {
 .positive { color: var(--positive) !important; }
 .appearance-card { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .appearance-card .segments button { min-height: 36px; padding-inline: 14px; }
+.positions-dialog { width: min(960px, calc(100vw - 25px)); }
+.positions-dialog .dialog-head { align-items: center; }
+body:has(.positions-dialog[open]) { overflow: hidden; }
+.snapshot-mobile-badge { display: none; }
+.snapshot-currency .usd-badge, .usd-badge { color: var(--muted); }
+@media (max-width: 740px) { .rail nav { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 475px) {
+  .snapshot-name .snapshot-mobile-badge { display: inline; }
+  .snapshot-mobile-badge .usd-badge { display: inline-flex; min-height: 16px; font-size: .6rem; padding: 0 3px; }
+}

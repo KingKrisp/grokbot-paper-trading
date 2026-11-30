@@ -1,4 +1,4 @@
-import { terminal, type Currency, type Ledger, type Position } from './domain'
+import { terminal, toCAD, type Currency, type Ledger, type Position } from './domain'
 import { tradeMark } from './positions'
 
 export interface Settings {
@@ -11,6 +11,7 @@ export interface Settings {
   dividend: number
   iv: number
 }
+export const defaultStartingCAD = 10_000
 export const defaultSettings: Settings = { remote: '', rate: .04, dividend: 0, iv: .28 }
 const currencies: Currency[] = ['CAD', 'USD']
 type Split = Record<Currency, number | undefined>
@@ -21,7 +22,7 @@ export function dashboard(ledger: Ledger, positions: Position[], settings: Setti
   const { account, marks, trades } = ledger
   const fx = settings.fx ?? account.fx
   const convert = (value: number | undefined, currency: Currency) =>
-    value === undefined ? undefined : currency === 'CAD' || value === 0 ? value : fx && fx > 0 ? value * fx : undefined
+    toCAD(value, currency, fx)
   const sum = <T>(rows: T[], get: (row: T) => number | undefined) => {
     let total = 0
     for (const row of rows) {
@@ -44,17 +45,16 @@ export function dashboard(ledger: Ledger, positions: Position[], settings: Setti
     return value === undefined ? undefined : Math.abs(value)
   })
   const start = {
-    CAD: settings.startingCAD ?? account.startingCAD,
-    USD: settings.startingUSD ?? account.startingUSD,
+    CAD: settings.startingCAD ?? account.startingCAD ?? defaultStartingCAD,
+    USD: settings.startingUSD ?? account.startingUSD ?? 0,
   }
   const currencyUsed = (currency: Currency) => trades.some(trade => trade.currency === currency)
   const balance = (currency: Currency, current: number | undefined) => {
     if (current !== undefined && market[currency] !== undefined) return { value: current + market[currency], estimated: false }
     if (current !== undefined || nativeRealized[currency] === undefined || nativeUnrealized[currency] === undefined)
       return { value: undefined, estimated: false }
-    const hasAccountData = start.CAD !== undefined || start.USD !== undefined || account.cashCAD !== undefined || account.cashUSD !== undefined
-    const beginning = start[currency] ?? (!currencyUsed(currency) && hasAccountData ? 0 : undefined)
-    return beginning === undefined ? { value: undefined, estimated: false } : {
+    const beginning = start[currency]
+    return {
       value: beginning + nativeRealized[currency] + nativeUnrealized[currency], estimated: currencyUsed(currency),
     }
   }
