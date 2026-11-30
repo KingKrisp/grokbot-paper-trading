@@ -2,6 +2,7 @@ import { terminal, type Currency, type Ledger, type Position } from './domain'
 import { tradeMark } from './positions'
 
 export interface Settings {
+  theme?: 'light' | 'dark'
   remote: string
   startingCAD?: number
   startingUSD?: number

@@ -59,9 +59,9 @@ function MappingDialog({ pending, busy, onCancel, onApply }: {
   </dialog>
 }
 
-function SettingsView({ data, source, ledger, busy, onImport, onRefresh, onSave, onMap, onDemo }: {
+function SettingsView({ data, source, ledger, busy, onImport, onRefresh, onSave, onMap, onDemo, onTheme }: {
   data: SavedData; source: Source; ledger?: Ledger; busy: boolean; onImport: () => void;
-  onRefresh: (url: string) => void; onSave: (settings: Settings) => void; onMap: () => void; onDemo: () => void
+  onRefresh: (url: string) => void; onSave: (settings: Settings) => void; onMap: () => void; onDemo: () => void; onTheme: (theme: 'light' | 'dark') => void
 }) {
   const [remote, setRemote] = useState(data.settings.remote)
   useEffect(() => setRemote(data.settings.remote), [data.settings.remote])
@@ -74,6 +74,14 @@ function SettingsView({ data, source, ledger, busy, onImport, onRefresh, onSave,
       rate: (numberAt('rate') ?? 4) / 100, dividend: (numberAt('dividend') ?? 0) / 100, iv: (numberAt('iv') ?? 28) / 100 })
   }
   return <div className="settings-layout">
+    <section className="panel settings-card appearance-card">
+      <div className="section-label"><Settings2 size={19} /><h2>Appearance</h2></div>
+      <div className="segments" role="group" aria-label="Color theme">
+        {(['light', 'dark'] as const).map(theme => <button type="button" key={theme}
+          aria-pressed={(data.settings.theme ?? 'light') === theme} disabled={busy}
+          onClick={() => onTheme(theme)}>{theme === 'light' ? 'Light' : 'Dark'}</button>)}
+      </div>
+    </section>
     <section className="panel settings-card">
       <div className="section-label"><Database size={19} /><h2>Ledger source</h2></div>
       <div className="source-block"><FileSpreadsheet size={22} /><div><strong>{source.name}</strong>
@@ -151,6 +159,12 @@ export default function App() {
     })
     return () => { live = false }
   }, [])
+
+  useEffect(() => {
+    const theme = data.settings.theme ?? 'light'
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#17191b' : '#f6f5f2')
+  }, [data.settings.theme])
 
   const source = data.source ?? sample
   const raw = data.raw ?? sampleRaw
@@ -261,7 +275,12 @@ export default function App() {
         </div>}
         {!ready ? <div className="panel empty-state"><Activity size={27} /><h2>Loading ledger…</h2></div> :
           page === 'settings' ? <SettingsView data={data} source={source} ledger={ledger} busy={busy} onImport={() => file.current?.click()}
-            onRefresh={refresh} onMap={() => {
+            onRefresh={refresh} onTheme={theme => void run(async () => {
+              const settings = { ...data.settings, theme }
+              const next = { ...data, settings }
+              await save(next)
+              setData(next)
+            })} onMap={() => {
               if (data.raw && parsed) setPending({ raw: data.raw, source, settings: data.settings, issues: parsed.issues, mapping: parsed.mapping })
             }} onSave={settings => void run(async () => {
               const next = { ...data, settings }; await save(next); setData(next); setNotice({ text: 'Assumptions saved.' })

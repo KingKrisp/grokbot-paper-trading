@@ -56,17 +56,17 @@ function EquityCurve({ stats, asOf }: { stats: ReturnType<typeof dashboard>; asO
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <AreaChart data={series} margin={{ top: 10, right: 8, bottom: 0, left: 1 }}>
           <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#77838c" stopOpacity={.26} /><stop offset="100%" stopColor="#77838c" stopOpacity={.015} />
+            <stop offset="0%" stopColor="var(--chart-secondary)" stopOpacity={.26} /><stop offset="100%" stopColor="var(--chart-secondary)" stopOpacity={.015} />
           </linearGradient></defs>
-          <CartesianGrid vertical={false} stroke="#dedbd5" strokeDasharray="4 5" />
-          <XAxis type="number" dataKey="time" domain={['dataMin', 'dataMax']} tickFormatter={dateAt} tickLine={false} axisLine={false} minTickGap={28} tickMargin={10} tick={{ fill: '#555b60', fontSize: 11 }} />
-          <YAxis width={57} tickLine={false} axisLine={false} tickMargin={8} tick={{ fill: '#555b60', fontSize: 11 }}
+          <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="4 5" />
+          <XAxis type="number" dataKey="time" domain={['dataMin', 'dataMax']} tickFormatter={dateAt} tickLine={false} axisLine={false} minTickGap={28} tickMargin={10} tick={{ fill: 'var(--muted)', fontSize: 11 }} />
+          <YAxis width={57} tickLine={false} axisLine={false} tickMargin={8} tick={{ fill: 'var(--muted)', fontSize: 11 }}
             tickFormatter={value => Math.abs(value) < 1000 ? cash(value, 'CAD', 0) : (value < 0 ? '−' : '') + '$' + decimal(Math.abs(value) / 1000) + 'k'} />
-          <ReferenceLine y={0} stroke="#a7a39a" strokeDasharray="4 5" />
+          <ReferenceLine y={0} stroke="var(--chart-reference)" strokeDasharray="4 5" />
           <Tooltip labelFormatter={label => dateAt(Number(label))} formatter={value => [signedCash(Number(value)), 'Realized P&L']}
-            contentStyle={{ background: '#ffffff', border: '1px solid #d4d0c9', borderRadius: 10 }} itemStyle={{ color: '#343d43' }} />
-          <Area type="linear" dataKey="value" stroke="#343d43" strokeWidth={2.4} fill={'url(#' + gradient + ')'}
-            activeDot={{ r: 5, fill: '#343d43', stroke: '#ffffff', strokeWidth: 2 }} isAnimationActive={false} />
+            contentStyle={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 10 }} itemStyle={{ color: 'var(--chart-line)' }} />
+          <Area type="linear" dataKey="value" stroke="var(--chart-line)" strokeWidth={2.4} fill={'url(#' + gradient + ')'}
+            activeDot={{ r: 5, fill: 'var(--chart-line)', stroke: 'var(--panel)', strokeWidth: 2 }} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div> : <p className="chart-empty">No dated realized P&L in this range.</p>}
@@ -79,11 +79,11 @@ function Breakdown({ stats }: { stats: ReturnType<typeof dashboard> }) {
   return <section className="panel breakdown-panel">
     <div className="section-top"><div className="section-label"><Layers3 size={18} /><h2>Strategy breakdown</h2></div><span className="tag">CAD</span></div>
     {stats.breakdown.length ? <div className="strategy-bars">
-      {stats.breakdown.map(({ name, value, realized, unrealized }, index) => <div className="strategy-bar" key={name}
+      {stats.breakdown.map(({ name, value, realized, unrealized }) => <div className="strategy-bar" key={name}
         title={'Realized ' + signedCash(realized) + ' · Open ' + signedCash(unrealized)}>
         <div><span>{name}</span><span className={'mono ' + tone(value)}>{signedCash(value, 'CAD', 0)}</span></div>
         <div className="bar-track"><span style={{ width: (Math.abs(value) / max * 100) + '%',
-          background: value < 0 ? 'var(--negative)' : ['#4f5b64', '#636e75', '#788189', '#746e64', '#8a8479'][index % 5] }} /></div>
+          background: value < 0 ? 'var(--negative)' : value > 0 ? 'var(--positive)' : 'var(--chart-secondary)' }} /></div>
       </div>)}
     </div> : <p className="chart-empty">Strategy P&L will appear as marks and closes are logged.</p>}
     {stats.missingBreakdown > 0 && <p className="chart-note">{stats.missingBreakdown} strategies need P&L or FX data.</p>}
