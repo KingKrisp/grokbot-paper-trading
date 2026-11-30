@@ -248,8 +248,8 @@ export default function App() {
     if (event.dataTransfer.types.includes('Files')) { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' }
   }} onDragLeave={() => { if (--dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false) } }} onDrop={drop}>
     <aside className="rail">
-      <a className="brand" href="#overview" aria-label="GrokBot overview"><span className="brand-mark"><Activity size={23} strokeWidth={2.5} /></span>
-        <span><strong>GrokBot</strong></span></a>
+      <a className="brand" href="#overview" aria-label="Papertrader overview"><span className="brand-mark"><Activity size={23} strokeWidth={2.5} /></span>
+        <span><strong>Papertrader</strong></span></a>
       <nav aria-label="Main navigation">
         {nav.map(({ key, name, Icon }) => <a key={key} href={'#' + key} aria-current={page === key ? 'page' : undefined}>
           <Icon size={18} strokeWidth={1.85} /><span>{name}</span></a>)}

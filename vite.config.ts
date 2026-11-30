@@ -13,8 +13,8 @@ export default defineConfig({
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
         id: './',
-        name: 'GrokBot Paper Trading',
-        short_name: 'GrokBot',
+        name: 'Papertrader',
+        short_name: 'Papertrader',
         start_url: './',
         scope: './',
         display: 'standalone',

@@ -1,4 +1,4 @@
-# GrokBot Paper Trading
+# Papertrader
 
 An offline-capable dashboard for a paper-trade ledger. It runs entirely in the browser and starts with synthetic trades.
 
